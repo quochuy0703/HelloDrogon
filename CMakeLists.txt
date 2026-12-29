@@ -47,29 +47,41 @@ add_executable(${PROJECT_NAME} main.cc)
 #
 # and comment out the following lines
 find_package(Drogon CONFIG REQUIRED)
-find_package(botan CONFIG REQUIRED)
-find_package(cryptopp CONFIG REQUIRED)
-find_package(mailio CONFIG REQUIRED)
-find_package(Boost REQUIRED COMPONENTS system)
-find_package(Boost REQUIRED COMPONENTS date_time)
-find_package(Boost REQUIRED COMPONENTS pfr)
-find_package(ftplib CONFIG REQUIRED)
-find_package(RdKafka CONFIG REQUIRED)
-find_package(unofficial-modern-cpp-kafka CONFIG REQUIRED)
-find_package(libssh CONFIG REQUIRED)
+if(DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg")
+    find_package(botan CONFIG REQUIRED)
+    find_package(cryptopp CONFIG REQUIRED)
+    find_package(mailio CONFIG REQUIRED)
+    find_package(Boost REQUIRED COMPONENTS system)
+    find_package(Boost REQUIRED COMPONENTS date_time)
+    find_package(Boost REQUIRED COMPONENTS pfr)
+    find_package(ftplib CONFIG REQUIRED)
+    find_package(RdKafka CONFIG REQUIRED)
+    find_package(unofficial-modern-cpp-kafka CONFIG REQUIRED)
+    find_package(libssh CONFIG REQUIRED)
 
+    target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-mingw-custom/include)
+    target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-mingw-custom/lib)
+    target_link_libraries(${PROJECT_NAME} PRIVATE Drogon::Drogon fruit RdKafka::rdkafka unofficial::modern-cpp-kafka::modern-cpp-kafka Botan::Botan cryptopp::cryptopp ftplib mailio Boost::system Boost::date_time Boost::pfr ssh)
+else()
+    find_package(Boost REQUIRED COMPONENTS system date_time regex unit_test_framework)
+    find_package(OpenSSL REQUIRED)
+    find_package(mailio CONFIG REQUIRED)
+    find_package(libssh CONFIG REQUIRED)
 
-# target_compile_definitions(${PROJECT_NAME} PRIVATE
-#     NOSSL
-#     NOLFS
-#     _WIN32
-#     PICOJSON_USE_INT64
-#     PICOJSON_USE_LOCALE
-# )
-
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-mingw-custom/include)
-target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-mingw-custom/lib)
-target_link_libraries(${PROJECT_NAME} PRIVATE Drogon::Drogon fruit RdKafka::rdkafka unofficial::modern-cpp-kafka::modern-cpp-kafka Botan::Botan cryptopp::cryptopp ftplib mailio Boost::system Boost::date_time Boost::pfr ssh)
+    target_include_directories(${PROJECT_NAME} PRIVATE "/usr/include/botan-2" "/usr/local/include")
+    target_link_libraries(${PROJECT_NAME} PRIVATE
+        Drogon::Drogon
+        fruit
+        rdkafka
+        botan-2
+        cryptopp
+        ftp
+        mailio
+        Boost::system
+        Boost::date_time
+        ssh
+        OpenSSL::Crypto)
+endif()
 
 # ##############################################################################
 
