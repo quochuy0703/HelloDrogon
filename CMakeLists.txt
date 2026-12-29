@@ -14,7 +14,10 @@ message(VCPKG_HOST_TRIPLET="${VCPKG_HOST_TRIPLET}")
 
 project(HelloDrogon CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 20)
+endif()
+option(ENABLE_REFLECTION "Enable experimental C++26 -freflection flag (GCC 16+)" OFF)
 include(CheckIncludeFileCXX)
 
 if(WIN32) # Điều kiện cho Windows
@@ -38,6 +41,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(${PROJECT_NAME} main.cc)
+if(ENABLE_REFLECTION AND CMAKE_CXX_STANDARD EQUAL 26)
+    target_compile_options(${PROJECT_NAME} PRIVATE -freflection)
+endif()
 
 # ##############################################################################
 # If you include the drogon source code locally in your project, use this method
